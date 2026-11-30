@@ -14,13 +14,15 @@ function checkoutSteps(yaml: string): string[] {
 }
 
 describe('workflow checkouts', () => {
-	it('finds the workflows', () => {
-		expect(files).toEqual(expect.arrayContaining(['ci.yml', 'deploy-demo.yml', 'monitor.yml']));
+	it.each(['ci.yml', 'deploy-demo.yml', 'monitor.yml'])('finds the checkout in %s', (file) => {
+		// Without this, a change to how steps are matched could make the rule below check nothing.
+		expect(checkoutSteps(readFileSync(new URL(file, dir), 'utf8'))).toHaveLength(1);
 	});
 
 	it.each(files)('in %s do not keep the token', (file) => {
-		const steps = checkoutSteps(readFileSync(new URL(file, dir), 'utf8'));
-		expect(steps.length).toBeGreaterThan(0);
-		for (const step of steps) expect(step).toMatch(/^ +persist-credentials: false$/m);
+		// A workflow that checks nothing out has no token to keep, and passes.
+		for (const step of checkoutSteps(readFileSync(new URL(file, dir), 'utf8'))) {
+			expect(step).toMatch(/^ +persist-credentials: false$/m);
+		}
 	});
 });
