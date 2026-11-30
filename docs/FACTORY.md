@@ -32,6 +32,10 @@ flowchart TD
   SH -- yes --> POST["Post as the PO"]:::used
   SH -- "no, or changes asked" --> T
   NOTDONE --> PO3["PO decides:<br/>more time, split, or drop"]:::decision
+  MAIN --> DEP["Deploy the nonproduction demo<br/>(GitHub Pages)"]:::used --> MON{"Scheduled check of one journey<br/>(monitor.yml)"}:::used
+  MON -- fails --> AL["monitor-alert issue and<br/>GitHub's failure email"]:::stop --> T
+  QA["Qodo approval workflow: label when no<br/>Medium or higher; .github/workflows/**<br/>stays with a person"]:::planned -.-> M
+  AR["Arnica scan of the repository"]:::planned -.-> F
   WIS["Codebase Wisdom needs the Agentic Toolbox,<br/>installed but not signed in yet"]:::planned -.-> W
   RR["Review Resolver, same state"]:::planned -.-> F
   classDef used stroke-width:3px

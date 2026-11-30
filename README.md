@@ -8,10 +8,16 @@ Funding and project data are simulated in this build.
 
 ## Run it
 
+You need Node 24 (what CI uses). [`jq`](https://jqlang.org/) is optional: without it, the specs for `scripts/ci-state.jq` are skipped on your machine and run in CI.
+
 ```bash
 npm install
 npm run dev
 ```
+
+Vite prints the address, normally <http://localhost:5173>, or the next free port. With no `.env`, the submit form runs in preview mode and files nothing. To file real issues, copy `.env.example` to `.env` and set both values there.
+
+`npm install` may report advisories in the development tools; do not run `npm audit fix` as part of setup, because it rewrites the lockfile. `npm run build` warns that `adapter-auto` found no production platform: that is expected, as no server deployment is chosen yet.
 
 ## Verify it
 
@@ -21,7 +27,7 @@ npm run check && npm run lint && npm test && npm run build
 
 ## Demo and monitor
 
-A **nonproduction**, read-only copy runs at <https://iwerksom.github.io/ngo-factory/>. Its data is simulated, nothing can be submitted, and gates are not read from GitHub labels. `.github/workflows/deploy-demo.yml` publishes it on every push to `main`. It needs GitHub Pages set to "GitHub Actions" (Settings, Pages). Build it locally with `npm run build:demo`; CI does the same.
+A **nonproduction**, read-only copy runs at <https://iwerksom.github.io/ngo-factory/>. Its data is simulated, nothing can be submitted, and gates are not read from GitHub labels. `.github/workflows/deploy-demo.yml` publishes it on every push to `main`. It needs GitHub Pages set to "GitHub Actions" (Settings, Pages). Build it locally with `npm run build:demo`; CI does the same. Check the deployed copy by hand with `node scripts/smoke-check.mjs https://iwerksom.github.io/ngo-factory/`.
 
 `.github/workflows/monitor.yml` checks it twice an hour (GitHub may run scheduled jobs late): the project list, then the delivered project's estimate-versus-actual table (`scripts/smoke-check.mjs`). A failure opens an issue labelled `monitor-alert` and sends GitHub's failure email. To test the alert, run the workflow by hand with `expect` set to text the page does not have, then close the issue it opens.
 
