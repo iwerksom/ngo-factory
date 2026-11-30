@@ -155,6 +155,15 @@ COMMON="You are running unattended from scripts/agent-poller.sh in a git worktre
 
 out="$RUNS/last.out"
 
+# Round 0 only has to leave a PR worth reviewing: on a requeued ticket it may have fixed findings or
+# found none. The loop below judges the push either way. Anything else stops the run (rule 7).
+round0_goes_on() {
+	case "$1" in
+	done | fixed-needs-rereview | no-open-findings) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+
 echo "== round 0: implement"
 EXISTING=""
 [ "$base" != origin/main ] && EXISTING=" This branch already has commits from an earlier run: continue from them, and reuse the open PR if there is one (gh pr view)."
@@ -162,7 +171,7 @@ run_claude work "$COMMON$EXISTING
 
 Read the ticket with: gh issue view $issue --repo $REPO. Implement it, tests first where the code allows. Check every acceptance criterion and the edge case by running the code, then run npm run check, npm run lint, npm test and npm run build until they pass. Commit with a message naming the ticket and ending with the attribution line from the session reminder, push the branch, and open a PR (gh pr create --base main --head $branch) that closes #$issue with: what changed, how you verified it, and what is not verified. If you cannot finish, stop with RESULT: stuck: <reason>." | tee "$out" || stuck "claude exited with an error in round 0"
 result=$(final_result "$out") || stuck "round 0 ended without a RESULT line"
-[ "$result" = done ] || stuck "round 0 result: $result"
+round0_goes_on "$result" || stuck "round 0 result: $result"
 
 pr=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number // empty')
 [ -n "$pr" ] || stuck "no PR was opened for $branch"

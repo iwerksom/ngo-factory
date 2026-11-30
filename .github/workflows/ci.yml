@@ -29,3 +29,5 @@ jobs:
       - run: npm run build
       # The demo is a second build of the same app (README, "Demo and monitor").
       - run: npm run build:demo
+      # Pages serves build/404.html for any address the demo does not have (issue 57).
+      - run: npm run check:demo
